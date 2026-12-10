@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-luma-cream text-luma-navy font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Atmosphere Accent Modes */
+html[data-luma-theme="lavender"] body {
+  background-color: #FAF8FF;
+}
+
+html[data-luma-theme="sky"] body {
+  background-color: #F6FAFE;
+}
+
+.luma-tile {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+.luma-tile:hover {
+  transform: translateY(-2px);
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion ::before,
+.reduced-motion ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Calm / Simplified Visual Stimulation Mode */
+.calm-visuals .luma-tile:hover {
+  transform: none !important;
+}
+
+.calm-visuals .shadow-luma-card,
+.calm-visuals .shadow-luma-float,
+.calm-visuals .shadow-luma-editorial {
+  box-shadow: 0 1px 3px rgba(32, 35, 68, 0.06) !important;
+}
+
+/* High-Contrast Accessibility Mode */
+.high-contrast body {
+  background-color: #FFFFFF !important;
+  color: #111322 !important;
+}
+
+.high-contrast .border-luma-border {
+  border-color: #202344 !important;
+}
+
+.high-contrast .text-luma-navy-soft,
+.high-contrast .text-luma-navy-muted,
+.high-contrast .text-luma-ink-soft,
+.high-contrast .text-luma-ink-muted {
+  color: #161933 !important;
+}
+
+.high-contrast *:focus-visible {
+  outline: 3px solid #111322 !important;
+  outline-offset: 3px !important;
+}
+
+/* Crisp accessible focus ring */
+*:focus-visible {
+  outline: 2.5px solid #285A47;
+  outline-offset: 2px;
+}
