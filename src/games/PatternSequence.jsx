@@ -195,6 +195,7 @@ export function PatternSequence({ level = 1, onComplete, onExit }) {
                 <button
                   key={pad.id}
                   type="button"
+                  data-game-stimulus="true"
                   onClick={() => handlePadClick(pad.id)}
                   disabled={gameState !== 'player_turn'}
                   aria-label={`${pad.label} tone pad (key ${pad.keyNum})`}

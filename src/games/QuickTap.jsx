@@ -201,6 +201,7 @@ export function QuickTap({ level = 1, onComplete, onExit }) {
       {gameState === 'playing' && currentTarget && (
         <button
           type="button"
+          data-game-stimulus="true"
           onClick={handleTargetClick}
           aria-label="Target circle"
           style={{

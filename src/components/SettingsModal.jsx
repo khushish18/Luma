@@ -1,8 +1,10 @@
 import React, { useRef } from 'react';
 import { useAccessibility } from '../context/AccessibilityContext';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { Button } from './Button';
+import { ThemeSelector } from './ThemeSelector';
 import {
   X,
   Volume2,
@@ -40,6 +42,7 @@ export function SettingsModal({
     setHighContrast,
     resetPreferences
   } = useAccessibility();
+  const { setAppearanceTheme } = useTheme();
 
   const authContext = useAuth();
   const isDemoMode = authContext?.isDemoMode ?? true;
@@ -238,6 +241,15 @@ export function SettingsModal({
             </div>
           </div>
 
+          {/* Appearance Theme */}
+          <div className="space-y-2 pt-4 border-t border-luma-border/70">
+            <span className="text-sm font-semibold text-luma-ink flex items-center gap-2">
+              <Palette className="w-4 h-4 text-luma-forest" aria-hidden="true" />
+              <span>Appearance Theme</span>
+            </span>
+            <ThemeSelector variant="grid" />
+          </div>
+
           {/* Atmosphere Accent */}
           <div className="space-y-2 pt-4 border-t border-luma-border/70">
             <span className="text-sm font-semibold text-luma-ink flex items-center gap-2">
@@ -340,7 +352,10 @@ export function SettingsModal({
         <div className="pt-4 border-t border-luma-border flex items-center justify-between gap-3">
           <Button
             type="button"
-            onClick={resetPreferences}
+            onClick={() => {
+              resetPreferences();
+              setAppearanceTheme('light');
+            }}
             variant="ghost"
             size="sm"
             icon={RotateCcw}

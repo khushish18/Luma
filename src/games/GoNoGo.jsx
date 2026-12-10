@@ -201,14 +201,20 @@ export function GoNoGo({ level = 1, onComplete, onExit }) {
       {gameState === 'playing' && currentStimulus && (
         <div className="text-center p-6">
           {currentStimulus.type === 'GO' ? (
-            <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-luma-forest text-white flex flex-col items-center justify-center border-4 border-luma-butter shadow-luma-editorial">
+            <div
+              data-game-stimulus="true"
+              className="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-luma-forest text-white flex flex-col items-center justify-center border-4 border-luma-butter shadow-luma-editorial"
+            >
               <Check className="w-16 h-16 stroke-[3] text-luma-butter" />
               <span className="text-sm font-bold uppercase tracking-wider mt-2">
                 Tap Now
               </span>
             </div>
           ) : (
-            <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-luma-coral text-white flex flex-col items-center justify-center border-4 border-luma-ink/20 shadow-luma-editorial">
+            <div
+              data-game-stimulus="true"
+              className="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-luma-coral text-white flex flex-col items-center justify-center border-4 border-luma-ink/20 shadow-luma-editorial"
+            >
               <Hand className="w-16 h-16 stroke-[2.5]" />
               <span className="text-sm font-bold uppercase tracking-wider mt-2">
                 Hold Still

@@ -16,6 +16,7 @@ import { Line, Bar, Doughnut } from 'react-chartjs-2';
 import { computeWeeklyActivity } from '../engine/childProgress';
 import { hasMeaningfulReactionTime } from '../engine/caregiverAnalytics';
 import { useAccessibility } from '../context/AccessibilityContext';
+import { useTheme } from '../context/ThemeContext';
 
 ChartJS.register(
   CategoryScale,
@@ -30,14 +31,35 @@ ChartJS.register(
   Filler
 );
 
-export function getChartThemeColors(highContrast = false) {
+export function getChartThemeColors(highContrast = false, isPeachRose = false) {
   if (highContrast) {
     return {
       axisTextColor: '#161933',
       legendTextColor: '#111322',
       gridColor: 'rgba(32, 35, 68, 0.35)',
       linePrimaryColor: '#16382C',
-      lineSecondaryColor: '#17548A'
+      lineSecondaryColor: '#17548A',
+      fillPrimaryColor: 'rgba(216, 235, 215, 0.55)',
+      fillSecondaryColor: 'rgba(220, 239, 253, 0.65)',
+      weeklyPrimaryBg: '#285A47',
+      weeklySecondaryBg: '#FFD84D',
+      stepLineColor: '#202344',
+      stepFillColor: 'rgba(233, 223, 255, 0.55)'
+    };
+  }
+  if (isPeachRose) {
+    return {
+      axisTextColor: '#795F64',
+      legendTextColor: '#49363C',
+      gridColor: 'rgba(232, 209, 204, 0.85)',
+      linePrimaryColor: '#A65D62',
+      lineSecondaryColor: '#C77F83',
+      fillPrimaryColor: 'rgba(251, 228, 220, 0.7)',
+      fillSecondaryColor: 'rgba(244, 221, 215, 0.72)',
+      weeklyPrimaryBg: '#C77F83',
+      weeklySecondaryBg: '#DDA5A0',
+      stepLineColor: '#49363C',
+      stepFillColor: 'rgba(244, 221, 215, 0.68)'
     };
   }
   return {
@@ -45,13 +67,20 @@ export function getChartThemeColors(highContrast = false) {
     legendTextColor: '#434966',
     gridColor: 'rgba(237, 228, 211, 0.85)',
     linePrimaryColor: '#285A47',
-    lineSecondaryColor: '#2C8FD8'
+    lineSecondaryColor: '#2C8FD8',
+    fillPrimaryColor: 'rgba(216, 235, 215, 0.55)',
+    fillSecondaryColor: 'rgba(220, 239, 253, 0.65)',
+    weeklyPrimaryBg: '#285A47',
+    weeklySecondaryBg: '#FFD84D',
+    stepLineColor: '#202344',
+    stepFillColor: 'rgba(233, 223, 255, 0.55)'
   };
 }
 
 export function AccuracyTrendChart({ sessions = [] }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   if (sessions.length < 2) {
     return (
@@ -76,7 +105,7 @@ export function AccuracyTrendChart({ sessions = [] }) {
         label: 'Session Accuracy (%)',
         data: values,
         borderColor: colors.linePrimaryColor,
-        backgroundColor: 'rgba(216, 235, 215, 0.55)',
+        backgroundColor: colors.fillPrimaryColor,
         tension: 0.35,
         fill: true,
         pointBackgroundColor: colors.linePrimaryColor,
@@ -128,7 +157,8 @@ export function AccuracyTrendChart({ sessions = [] }) {
 
 export function ReactionTimeChart({ sessions = [] }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   const validSessions = sessions.filter((s) => {
     if (!s || !hasMeaningfulReactionTime(s.gameId)) return false;
@@ -158,10 +188,10 @@ export function ReactionTimeChart({ sessions = [] }) {
         label: 'Mean Reaction Time (ms)',
         data: rtValues,
         borderColor: colors.lineSecondaryColor,
-        backgroundColor: 'rgba(220, 239, 253, 0.65)',
+        backgroundColor: colors.fillSecondaryColor,
         tension: 0.35,
         fill: true,
-        pointBackgroundColor: '#202344',
+        pointBackgroundColor: colors.stepLineColor,
         pointRadius: 4,
         pointHoverRadius: 6
       }
@@ -208,7 +238,8 @@ export function ReactionTimeChart({ sessions = [] }) {
 
 export function WeeklyPatternChart({ sessions = [], weeklyData = null }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   const validSessions = sessions.filter((s) => s && s.completionStatus !== 'incomplete');
   const buckets = Array.isArray(weeklyData) && weeklyData.length > 0
@@ -236,13 +267,13 @@ export function WeeklyPatternChart({ sessions = [], weeklyData = null }) {
       {
         label: 'Completed Sessions',
         data: buckets.map((b) => b.sessionsCount),
-        backgroundColor: '#285A47',
+        backgroundColor: colors.weeklyPrimaryBg,
         borderRadius: 8
       },
       {
         label: 'Practice Time (min)',
         data: buckets.map((b) => b.durationMinutes),
-        backgroundColor: '#FFD84D',
+        backgroundColor: colors.weeklySecondaryBg,
         borderRadius: 8
       }
     ]
@@ -285,7 +316,8 @@ export function WeeklyPatternChart({ sessions = [], weeklyData = null }) {
 
 export function ErrorBreakdownChart({ sessions = [] }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   if (sessions.length === 0) {
     return (
@@ -355,7 +387,8 @@ export function ErrorBreakdownChart({ sessions = [] }) {
 
 export function GameDistributionChart({ sessions = [] }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   const counts = {
     quickTap: 0,
@@ -431,7 +464,8 @@ export function GameDistributionChart({ sessions = [] }) {
 
 export function DifficultyProgressionChart({ sessions = [] }) {
   const a11y = useAccessibility();
-  const colors = getChartThemeColors(Boolean(a11y?.highContrast));
+  const { isPeachRose } = useTheme();
+  const colors = getChartThemeColors(Boolean(a11y?.highContrast), isPeachRose);
 
   const completed = sessions.filter((s) => s && s.completionStatus !== 'incomplete');
   if (completed.length < 2) {
@@ -454,8 +488,8 @@ export function DifficultyProgressionChart({ sessions = [] }) {
       {
         label: 'Difficulty Level (1–5)',
         data: levels,
-        borderColor: '#202344',
-        backgroundColor: 'rgba(233, 223, 255, 0.55)',
+        borderColor: colors.stepLineColor,
+        backgroundColor: colors.stepFillColor,
         stepped: true,
         fill: true,
         pointBackgroundColor: colors.linePrimaryColor,

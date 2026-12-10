@@ -37,7 +37,10 @@ import {
   ArrowUpDown,
   TrendingUp,
   TrendingDown,
-  Minus
+  Minus,
+  BarChart2,
+  Play,
+  Lock
 } from 'lucide-react';
 
 export function CaregiverView({ onSwitchToChild }) {
@@ -136,130 +139,185 @@ export function CaregiverView({ onSwitchToChild }) {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
-      {outbox && (
-        <OutboxStatusBanner
-          isCloudUser={outbox.isCloudUser}
-          pendingOutbox={outbox.pendingOutbox}
-          isSyncingOutbox={outbox.isSyncingOutbox}
-          outboxNotice={outbox.outboxNotice}
-          outboxSuccessNotice={outbox.outboxSuccessNotice}
-          onRetrySync={outbox.triggerManualSync}
-          onDismissSuccess={outbox.dismissSuccessNotice}
-          className=""
-        />
-      )}
-      {/* Header & Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-luma-border">
-        <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-luma-green">
-            Caregiver Analytics
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-luma-navy tracking-tight mt-1">
-            Caregiver Overview
-          </h1>
-          <p className="text-xs sm:text-sm text-luma-navy-muted mt-1">
-            A clear picture of practice, progress and activity.
-          </p>
-        </div>
+    <div className="min-h-[calc(100vh-64px)] relative overflow-x-hidden bg-gradient-to-br from-[#FBF8F3] via-[#FDF9F4] to-[#F6F1FB] pr-page-bg">
+      {/* Subtle decorative pastel background accents */}
+      <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#ECE5FB]/55 blur-2xl pr-blob-primary" />
+        <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#ECE5FB]/60 blur-2xl pr-blob-primary" />
+        <div className="absolute -bottom-20 -right-16 w-72 h-72 rounded-full bg-[#FBEBD8]/55 blur-2xl pr-blob-secondary" />
+        <svg
+          className="hidden sm:block absolute bottom-6 left-6 w-12 h-12 text-[#F2D17B]/70 pr-brush-stroke"
+          viewBox="0 0 48 48"
+          fill="currentColor"
+        >
+          <path d="M12 36C12 21 21 12 36 12C36 27 27 36 12 36Z" />
+        </svg>
+        <svg
+          className="hidden sm:block absolute bottom-6 right-6 w-12 h-12 text-[#F2D17B]/70 pr-brush-stroke"
+          viewBox="0 0 48 48"
+          fill="currentColor"
+        >
+          <path d="M36 36C36 21 27 12 12 12C12 27 21 36 36 36Z" />
+        </svg>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Date Range Filter Pills */}
-          <div
-            role="group"
-            aria-label="Filter analytics by date range"
-            className="inline-flex items-center bg-white border border-luma-border rounded-2xl p-1"
-          >
-            {DATE_RANGE_OPTIONS.map((opt) => {
-              const active = dateRange === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setDateRange(opt.id)}
-                  aria-pressed={active}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                    active
-                      ? 'bg-luma-green text-white'
-                      : 'text-luma-navy-muted hover:text-luma-navy'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {outbox && (
+          <OutboxStatusBanner
+            isCloudUser={outbox.isCloudUser}
+            pendingOutbox={outbox.pendingOutbox}
+            isSyncingOutbox={outbox.isSyncingOutbox}
+            outboxNotice={outbox.outboxNotice}
+            outboxSuccessNotice={outbox.outboxSuccessNotice}
+            onRetrySync={outbox.triggerManualSync}
+            onDismissSuccess={outbox.dismissSuccessNotice}
+            className=""
+          />
+        )}
+        {/* Header & Filters */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E7E2F1] pr-border">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5B45AD] pr-text-accent">
+              Caregiver Analytics
+            </p>
+            <h1 className="font-display text-2xl sm:text-[32px] font-bold text-[#1D1E42] tracking-tight mt-1 relative inline-block pr-text-main">
+              Caregiver Overview
+              <svg
+                className="hidden sm:block absolute right-0 -bottom-1.5 w-[48%] h-2.5 text-[#F7D469] pointer-events-none pr-brush-stroke"
+                viewBox="0 0 140 12"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 8.5C38 3 98 2.5 137 6.5"
+                  stroke="currentColor"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <svg
+                className="hidden sm:block absolute -top-2.5 -right-5 w-4 h-4 text-[#F3C853] pointer-events-none pr-brush-stroke"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 15L15 5M3 7L8 4M12 17L16 12"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </h1>
+            <p className="text-xs sm:text-sm text-[#575A7B] mt-2 pr-text-muted">
+              A clear picture of practice, progress and activity.
+            </p>
           </div>
 
-          <select
-            aria-label="Filter analytics by activity"
-            value={selectedGameFilter}
-            onChange={(e) => setSelectedGameFilter(e.target.value)}
-            className="px-3 py-2 rounded-2xl bg-white border border-luma-border text-xs sm:text-sm font-semibold text-luma-navy focus:outline-none focus:ring-2 focus:ring-luma-green"
-          >
-            <option value="all">All 8 Activities</option>
-            {CAREGIVER_GAMES_META.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Date Range Filter Pills */}
+            <div
+              role="group"
+              aria-label="Filter analytics by date range"
+              className="inline-flex flex-wrap items-center bg-white border border-[#E6E0F2] rounded-full p-1 shadow-[0_6px_18px_-10px_rgba(68,51,122,0.14)] max-w-full pr-card pr-border"
+            >
+              {DATE_RANGE_OPTIONS.map((opt) => {
+                const active = dateRange === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDateRange(opt.id)}
+                    aria-pressed={active}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      active
+                        ? 'bg-gradient-to-r from-[#5B45AD] to-[#6E56C7] text-white shadow-sm pr-btn-primary'
+                        : 'text-[#1D1E42]/75 hover:text-[#1D1E42] hover:bg-[#F5F2FC] pr-text-muted pr-nav-item'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          <Button
-            onClick={loadSessions}
-            variant="secondary"
-            size="sm"
-            icon={RefreshCw}
-            title="Refresh statistics"
-          >
-            Refresh
-          </Button>
+            <select
+              aria-label="Filter analytics by activity"
+              value={selectedGameFilter}
+              onChange={(e) => setSelectedGameFilter(e.target.value)}
+              className="px-4 py-2 rounded-full bg-white border border-[#E6E0F2] text-xs sm:text-sm font-semibold text-[#1D1E42] shadow-[0_6px_18px_-10px_rgba(68,51,122,0.12)] focus:outline-none focus:ring-2 focus:ring-[#5B45AD]/40 pr-card pr-border pr-text-main"
+            >
+              <option value="all">All 8 Activities</option>
+              {CAREGIVER_GAMES_META.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
 
-          <Button
-            onClick={handleExportPdf}
-            variant="primary"
-            size="sm"
-            icon={Download}
-            disabled={allSessions.length === 0 || exportingPdf}
-          >
-            {exportingPdf ? 'Preparing PDF...' : 'Export PDF'}
-          </Button>
+            <Button
+              onClick={loadSessions}
+              variant="secondary"
+              size="sm"
+              icon={RefreshCw}
+              title="Refresh statistics"
+              className="!rounded-full !border-[#E6E0F2] !text-[#1D1E42] hover:!bg-[#F7F4FD] shadow-[0_6px_18px_-10px_rgba(68,51,122,0.12)] pr-btn-secondary"
+            >
+              Refresh
+            </Button>
+
+            <Button
+              onClick={handleExportPdf}
+              variant="primary"
+              size="sm"
+              icon={Download}
+              disabled={allSessions.length === 0 || exportingPdf}
+              className="!rounded-full !bg-gradient-to-r !from-[#5B45AD] !to-[#745CD0] hover:!from-[#4F3B9B] hover:!to-[#654EC0] !text-white shadow-[0_10px_22px_-10px_rgba(91,69,173,0.45)] pr-btn-primary"
+            >
+              {exportingPdf ? 'Preparing PDF...' : 'Export PDF'}
+            </Button>
+          </div>
         </div>
-      </div>
 
-      {/* Caregiver Section Switcher */}
-      <div
-        role="tablist"
-        aria-label="Caregiver workspace sections"
-        className="inline-flex items-center gap-2 bg-white border border-luma-border rounded-2xl p-1.5 shadow-luma-sm"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'overview'}
-          onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
-            activeTab === 'overview'
-              ? 'bg-luma-green text-white'
-              : 'text-luma-navy-muted hover:text-luma-navy hover:bg-luma-cream'
-          }`}
+        {/* Caregiver Section Switcher */}
+        <div
+          role="tablist"
+          aria-label="Caregiver workspace sections"
+          className="inline-flex flex-wrap items-center gap-1.5 bg-white border border-[#E6E0F2] rounded-full p-1.5 shadow-[0_8px_24px_-12px_rgba(68,51,122,0.14)] max-w-full pr-card pr-border"
         >
-          Overview &amp; Analytics
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'coach'}
-          onClick={() => setActiveTab('coach')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
-            activeTab === 'coach'
-              ? 'bg-luma-lavender text-luma-navy'
-              : 'text-luma-navy-muted hover:text-luma-navy hover:bg-luma-cream'
-          }`}
-        >
-          <Sparkles className="w-4 h-4 text-luma-green" aria-hidden="true" />
-          <span>Luma AI Coach</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'overview'}
+            onClick={() => setActiveTab('overview')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors ${
+              activeTab === 'overview'
+                ? 'bg-[#285A47] text-white shadow-sm pr-btn-primary'
+                : 'text-[#1D1E42] hover:bg-[#F5F2FC] pr-text-main pr-nav-item'
+            }`}
+          >
+            <BarChart2 className="w-4 h-4" aria-hidden="true" />
+            <span>Overview &amp; Analytics</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'coach'}
+            onClick={() => setActiveTab('coach')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors ${
+              activeTab === 'coach'
+                ? 'bg-[#285A47] text-white shadow-sm pr-btn-primary'
+                : 'text-[#1D1E42] hover:bg-[#F5F2FC] pr-text-main pr-nav-item'
+            }`}
+          >
+            <Sparkles
+              className={`w-4 h-4 ${activeTab === 'coach' ? 'text-white' : 'text-[#5B45AD] pr-text-accent'}`}
+              aria-hidden="true"
+            />
+            <span>Luma AI Coach</span>
+          </button>
+        </div>
 
       {activeTab === 'coach' && (
         <LazyBoundary
@@ -310,51 +368,95 @@ export function CaregiverView({ onSwitchToChild }) {
         <div
           role="status"
           aria-live="polite"
-          className="bg-white rounded-3xl border border-luma-border p-10 text-center space-y-3 shadow-luma-sm"
+          className="bg-white rounded-[24px] border border-[#EAE5F5] p-10 text-center space-y-3 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.12)] pr-card pr-border"
         >
-          <div className="w-9 h-9 border-4 border-luma-green border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-luma-navy-muted">
+          <div className="w-9 h-9 border-4 border-[#285A47] border-t-transparent rounded-full animate-spin mx-auto pr-border" />
+          <p className="text-sm font-semibold text-[#575A7B] pr-text-muted">
             Loading caregiver analytics...
           </p>
         </div>
       ) : loadError && allSessions.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-luma-border p-8 sm:p-12 text-center space-y-4 shadow-luma-sm">
-          <h2 className="font-display text-xl font-bold text-luma-navy">
+        <div className="bg-white rounded-[24px] border border-[#EAE5F5] p-8 sm:p-12 text-center space-y-4 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.12)] pr-card pr-border">
+          <h2 className="font-display text-xl font-bold text-[#1D1E42] pr-text-main">
             Unable to Load Analytics Right Now
           </h2>
-          <p className="text-sm text-luma-navy-muted max-w-md mx-auto">
+          <p className="text-sm text-[#575A7B] max-w-md mx-auto pr-text-muted">
             {loadError}
           </p>
-          <Button onClick={loadSessions} variant="primary" size="sm" icon={RefreshCw}>
+          <Button onClick={loadSessions} variant="primary" size="sm" icon={RefreshCw} className="!rounded-full">
             Try Again
           </Button>
         </div>
       ) : !loading && allSessions.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-luma-border p-8 sm:p-12 text-center space-y-4 shadow-luma-sm">
-          <div className="w-12 h-12 rounded-2xl bg-luma-sage-soft text-luma-green flex items-center justify-center mx-auto">
-            <Gamepad2 className="w-6 h-6" />
-          </div>
-          <div className="max-w-md mx-auto space-y-1.5">
-            <h2 className="font-display text-2xl font-bold text-luma-navy">
-              No Completed Sessions Yet
-            </h2>
-            <p className="text-sm text-luma-navy-muted leading-relaxed">
-              Analytics, weekly comparisons, and difficulty progression populate automatically once completed sessions are saved for this learner.
-            </p>
-          </div>
-          {onSwitchToChild && (
-            <div className="pt-2">
-              <Button onClick={onSwitchToChild} variant="terracotta" size="md">
-                Open Child Studio to Play
-              </Button>
+        <div className="bg-white rounded-[24px] border border-[#EAE5F5] p-7 sm:p-12 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.12)] pr-card pr-border">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12 max-w-4xl mx-auto">
+            {/* Pure decorative pastel illustration */}
+            <div className="relative flex-shrink-0 w-52 sm:w-60 h-44 flex items-center justify-center" aria-hidden="true">
+              <div className="absolute inset-3 rounded-[40%] bg-[#F4EFFB] pr-surface" />
+              <svg
+                className="relative z-10 w-44 h-32 drop-shadow-[0_10px_20px_rgba(91,69,173,0.12)]"
+                viewBox="0 0 180 128"
+                fill="none"
+              >
+                <rect x="6" y="14" width="152" height="102" rx="18" fill="#FAF8FE" stroke="#DFD5F6" strokeWidth="2.5" className="pr-svg-card" />
+                <line x1="26" y1="36" x2="62" y2="36" stroke="#DFD5F6" strokeWidth="4" strokeLinecap="round" className="pr-brush-stroke" />
+                <line x1="26" y1="47" x2="48" y2="47" stroke="#E8E1FA" strokeWidth="4" strokeLinecap="round" className="pr-brush-stroke" />
+                <rect x="28" y="80" width="20" height="20" rx="5" fill="#E8E1FA" className="pr-svg-bar-1" />
+                <rect x="56" y="66" width="20" height="34" rx="5" fill="#DDD3F8" className="pr-svg-bar-2" />
+                <rect x="84" y="54" width="20" height="46" rx="5" fill="#CFC1F4" className="pr-svg-bar-3" />
+                <rect x="112" y="38" width="20" height="62" rx="5" fill="#B9A5EE" className="pr-svg-bar-4" />
+              </svg>
+              <svg
+                className="absolute top-1 right-4 w-6 h-6 text-[#F5C64C] pr-brush-stroke"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M6 17L12 5M11 19L19 10M3 10L7 6"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute bottom-2 right-4 z-20 w-12 h-12 rounded-2xl bg-white border border-[#EAE5F5] shadow-[0_8px_20px_-6px_rgba(68,51,122,0.18)] flex items-center justify-center text-[#5B45AD] pr-card pr-border pr-text-accent">
+                <Gamepad2 className="w-6 h-6" />
+              </div>
             </div>
-          )}
+
+            {/* Empty State Message + CTA */}
+            <div className="text-center md:text-left max-w-md space-y-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#ECF6EB] text-[#285A47] flex items-center justify-center mx-auto md:mx-0 pr-highlight pr-text-accent">
+                <Gamepad2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-display text-2xl sm:text-[26px] font-bold text-[#1D1E42] leading-tight pr-text-main">
+                  No Completed Sessions Yet
+                </h2>
+                <p className="text-sm text-[#575A7B] leading-relaxed pr-text-muted">
+                  Analytics, weekly comparisons, and difficulty progression populate automatically once completed sessions are saved for this learner.
+                </p>
+              </div>
+              {onSwitchToChild && (
+                <div className="pt-1.5">
+                  <Button
+                    onClick={onSwitchToChild}
+                    variant="terracotta"
+                    size="md"
+                    icon={Play}
+                    className="!rounded-full px-6 shadow-[0_10px_24px_-10px_rgba(229,115,104,0.55)] pr-btn-primary"
+                  >
+                    Open Child Studio to Play
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       ) : (
         <>
           {/* 6 KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-            <div className="bg-luma-sage-soft rounded-3xl border border-luma-sage p-4 shadow-luma-sm">
+            <div className="bg-luma-sage-soft rounded-[24px] border border-luma-sage p-4 shadow-[0_8px_22px_-14px_rgba(40,90,71,0.18)]">
               <div className="flex items-center justify-between text-luma-green">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Sessions</span>
                 <CheckCircle2 className="w-4 h-4" />
@@ -365,7 +467,7 @@ export function CaregiverView({ onSwitchToChild }) {
               <p className="text-[11px] text-luma-navy-muted mt-0.5">Completed runs</p>
             </div>
 
-            <div className="bg-luma-blue-soft rounded-3xl border border-luma-blue p-4 shadow-luma-sm">
+            <div className="bg-luma-blue-soft rounded-[24px] border border-luma-blue p-4 shadow-[0_8px_22px_-14px_rgba(68,51,122,0.16)]">
               <div className="flex items-center justify-between text-luma-green">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Practice Time</span>
                 <Clock className="w-4 h-4" />
@@ -378,7 +480,7 @@ export function CaregiverView({ onSwitchToChild }) {
               <p className="text-[11px] text-luma-navy-muted mt-0.5">Active duration</p>
             </div>
 
-            <div className="bg-luma-peach-soft rounded-3xl border border-luma-peach p-4 shadow-luma-sm">
+            <div className="bg-luma-peach-soft rounded-[24px] border border-luma-peach p-4 shadow-[0_8px_22px_-14px_rgba(200,90,70,0.16)]">
               <div className="flex items-center justify-between text-luma-coral">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-luma-navy-muted">
                   Avg Accuracy
@@ -391,7 +493,7 @@ export function CaregiverView({ onSwitchToChild }) {
               <p className="text-[11px] text-luma-navy-muted mt-0.5">Filtered runs</p>
             </div>
 
-            <div className="bg-luma-lavender-soft rounded-3xl border border-luma-lavender p-4 shadow-luma-sm">
+            <div className="bg-luma-lavender-soft rounded-[24px] border border-luma-lavender p-4 shadow-[0_8px_22px_-14px_rgba(91,69,173,0.18)]">
               <div className="flex items-center justify-between text-luma-navy-muted">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Avg Reaction</span>
                 <Zap className="w-4 h-4" />
@@ -402,7 +504,7 @@ export function CaregiverView({ onSwitchToChild }) {
               <p className="text-[11px] text-luma-navy-muted mt-0.5">Timed games only</p>
             </div>
 
-            <div className="bg-luma-yellow-soft rounded-3xl border border-luma-yellow/70 p-4 shadow-luma-sm">
+            <div className="bg-luma-yellow-soft rounded-[24px] border border-luma-yellow/70 p-4 shadow-[0_8px_22px_-14px_rgba(180,130,30,0.16)]">
               <div className="flex items-center justify-between text-luma-coral">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-luma-navy-muted">
                   Streak
@@ -417,7 +519,7 @@ export function CaregiverView({ onSwitchToChild }) {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-luma-border p-4 shadow-luma-sm">
+            <div className="bg-white rounded-[24px] border border-[#EAE5F5] pr-border p-4 shadow-[0_8px_22px_-14px_rgba(68,51,122,0.14)]">
               <div className="flex items-center justify-between text-luma-green">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-luma-navy-muted">
                   Games Tried
@@ -433,7 +535,7 @@ export function CaregiverView({ onSwitchToChild }) {
 
           {/* Caregiver Rule-Based Insights + Weekly Comparison */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="lg:col-span-2 bg-white rounded-3xl border border-luma-border p-6 shadow-luma-sm space-y-3">
+            <div className="lg:col-span-2 bg-white rounded-[24px] border border-[#EAE5F5] pr-border p-6 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] space-y-3">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-xl bg-luma-sage-soft text-luma-green flex items-center justify-center">
                   <Sparkles className="w-4 h-4" />
@@ -461,7 +563,7 @@ export function CaregiverView({ onSwitchToChild }) {
             </div>
 
             {/* Previous Week Comparison */}
-            <div className="bg-luma-cream-warm rounded-3xl border border-luma-border p-6 shadow-luma-sm flex flex-col justify-between gap-4">
+            <div className="bg-luma-cream-warm rounded-[24px] border border-[#EAE5F5] pr-border p-6 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] flex flex-col justify-between gap-4">
               <div>
                 <h2 className="font-display text-lg font-bold text-luma-navy">
                   Weekly Comparison
@@ -507,7 +609,7 @@ export function CaregiverView({ onSwitchToChild }) {
 
           {/* Interactive Charts Grid */}
           {filteredSessions.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-luma-border p-8 text-center space-y-3">
+            <div className="bg-white rounded-[24px] border border-[#EAE5F5] pr-border p-8 text-center space-y-3 shadow-[0_12px_30px_-14px_rgba(68,51,122,0.10)]">
               <p className="text-xs sm:text-sm text-luma-navy-muted">
                 No completed sessions match the selected activity and date-range filter.
               </p>
@@ -519,6 +621,7 @@ export function CaregiverView({ onSwitchToChild }) {
                     setSelectedGameFilter('all');
                     setDateRange('all');
                   }}
+                  className="!rounded-full"
                 >
                   Reset Filters
                 </Button>
@@ -526,7 +629,7 @@ export function CaregiverView({ onSwitchToChild }) {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="bg-white rounded-3xl p-6 border border-luma-border shadow-luma-sm flex flex-col justify-between">
+              <div className="bg-white rounded-[24px] p-6 border border-[#EAE5F5] pr-border shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] flex flex-col justify-between">
                 <div className="mb-4">
                   <h3 className="font-display text-lg font-bold text-luma-navy">
                     Weekly Activity &amp; Practice Time
@@ -543,7 +646,7 @@ export function CaregiverView({ onSwitchToChild }) {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 border border-luma-border shadow-luma-sm flex flex-col justify-between">
+              <div className="bg-white rounded-[24px] p-6 border border-[#EAE5F5] pr-border shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] flex flex-col justify-between">
                 <div className="mb-4">
                   <h3 className="font-display text-lg font-bold text-luma-navy">
                     Accuracy Over Time
@@ -557,7 +660,7 @@ export function CaregiverView({ onSwitchToChild }) {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 border border-luma-border shadow-luma-sm flex flex-col justify-between">
+              <div className="bg-white rounded-[24px] p-6 border border-[#EAE5F5] pr-border shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] flex flex-col justify-between">
                 <div className="mb-4">
                   <h3 className="font-display text-lg font-bold text-luma-navy">
                     Reaction Time Over Time
@@ -571,7 +674,7 @@ export function CaregiverView({ onSwitchToChild }) {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 border border-luma-border shadow-luma-sm flex flex-col justify-between">
+              <div className="bg-white rounded-[24px] p-6 border border-[#EAE5F5] pr-border shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] flex flex-col justify-between">
                 <div className="mb-4">
                   <h3 className="font-display text-lg font-bold text-luma-navy">
                     Adaptive Difficulty Progression
@@ -588,7 +691,7 @@ export function CaregiverView({ onSwitchToChild }) {
           )}
 
           {/* Game-Wise Performance (All 8 Games) */}
-          <div className="bg-white rounded-3xl border border-luma-border p-6 shadow-luma-sm space-y-4">
+          <div className="bg-white rounded-[24px] border border-[#EAE5F5] pr-border p-6 shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)] space-y-4">
             <div>
               <h2 className="font-display text-xl font-bold text-luma-navy">
                 Game-Wise Performance (All 8 Activities)
@@ -651,7 +754,7 @@ export function CaregiverView({ onSwitchToChild }) {
           </div>
 
           {/* Adaptive Difficulty History */}
-          <div className="bg-white rounded-3xl border border-luma-border overflow-hidden shadow-luma-sm">
+          <div className="bg-white rounded-[24px] border border-[#EAE5F5] pr-border overflow-hidden shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)]">
             <div className="px-6 py-4 border-b border-luma-border">
               <h2 className="font-display text-lg font-bold text-luma-navy">
                 Adaptive Difficulty History
@@ -708,7 +811,7 @@ export function CaregiverView({ onSwitchToChild }) {
           </div>
 
           {/* Recent Sessions Table */}
-          <div className="bg-white rounded-3xl border border-luma-border overflow-hidden shadow-luma-sm">
+          <div className="bg-white rounded-[24px] border border-[#EAE5F5] pr-border overflow-hidden shadow-[0_14px_38px_-14px_rgba(68,51,122,0.10)]">
             <div className="px-6 py-4 border-b border-luma-border flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-bold text-luma-navy">
@@ -817,14 +920,18 @@ export function CaregiverView({ onSwitchToChild }) {
       )}
 
       {/* Non-Diagnostic Transparency Footer */}
-      <div className="bg-luma-blue-soft rounded-3xl border border-luma-blue p-5 space-y-1.5">
-        <div className="flex items-center gap-2 text-luma-green font-bold text-sm">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Supportive Practice &amp; Privacy Note</span>
+      <div className="bg-[#EEF4FE] rounded-[22px] border border-[#DCE6FA] px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4 pr-surface pr-border">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[#1D1E42] font-bold text-sm pr-text-main">
+            <ShieldCheck className="w-4 h-4 text-[#285A47] flex-shrink-0 pr-text-accent" />
+            <span>Supportive Practice &amp; Privacy Note</span>
+          </div>
+          <p className="text-xs text-[#4E5174] leading-relaxed pr-text-muted">
+            All caregiver analytics, adaptive levels, and exported PDF reports reflect recorded task practice only. Luma is an educational practice studio and does not diagnose, measure intelligence, or evaluate clinical conditions.
+          </p>
         </div>
-        <p className="text-xs text-luma-navy-muted leading-relaxed">
-          All caregiver analytics, adaptive levels, and exported PDF reports reflect recorded task practice only. Luma is an educational practice studio and does not diagnose, measure intelligence, or evaluate clinical conditions.
-        </p>
+        <Lock className="hidden sm:block w-8 h-8 text-[#7A6BC4]/70 flex-shrink-0 pr-text-accent" aria-hidden="true" />
+      </div>
       </div>
     </div>
   );

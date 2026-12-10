@@ -13,7 +13,7 @@ export const SIDEBAR_ITEMS = [
     id: 'myWorld',
     label: 'My World',
     icon: Map,
-    iconBg: 'bg-luma-yellow-soft text-luma-green',
+    iconBg: 'bg-[#FFF5CE] text-[#9A6E1C]',
     section: 'home',
     filter: 'all'
   },
@@ -21,7 +21,7 @@ export const SIDEBAR_ITEMS = [
     id: 'focusZone',
     label: 'Focus Zone',
     icon: Target,
-    iconBg: 'bg-luma-blue-soft text-luma-coral',
+    iconBg: 'bg-[#F0EBFC] text-[#55369E]',
     section: 'games',
     filter: 'attention'
   },
@@ -29,7 +29,7 @@ export const SIDEBAR_ITEMS = [
     id: 'calmCorner',
     label: 'Calm Corner',
     icon: Flower2,
-    iconBg: 'bg-luma-lavender-soft text-lavender-500',
+    iconBg: 'bg-[#ECF6EB] text-[#285A47]',
     section: 'games',
     filter: 'planning'
   },
@@ -37,7 +37,7 @@ export const SIDEBAR_ITEMS = [
     id: 'memoryGames',
     label: 'Memory Games',
     icon: Puzzle,
-    iconBg: 'bg-luma-lavender text-lavender-500',
+    iconBg: 'bg-[#EDF3FC] text-[#3B5BA9]',
     section: 'games',
     filter: 'memory'
   },
@@ -45,7 +45,7 @@ export const SIDEBAR_ITEMS = [
     id: 'creativeLab',
     label: 'Creative Lab',
     icon: Palette,
-    iconBg: 'bg-luma-peach-soft text-luma-coral',
+    iconBg: 'bg-[#FFF2E6] text-[#B85B37]',
     section: 'games',
     filter: 'control'
   }
@@ -57,10 +57,10 @@ export function Sidebar({
 }) {
   return (
     <>
-      {/* Desktop Left Vertical Sidebar with Subtle Botanical Corner */}
+      {/* Desktop Left Vertical Sidebar with Soft Lavender Surface */}
       <aside
         aria-label="Studio spaces"
-        className="hidden lg:flex flex-col justify-between w-52 xl:w-56 flex-shrink-0 bg-luma-cream-warm border-r border-luma-border/80 px-3.5 py-6 min-h-[calc(100vh-64px)] sticky top-16 self-start relative overflow-hidden"
+        className="hidden lg:flex flex-col justify-between w-52 xl:w-56 flex-shrink-0 bg-gradient-to-b from-[#F5F2FC] via-[#EFEAF9] to-[#EAE5F8] border-r border-[#E6E0F5] px-3.5 py-6 min-h-[calc(100vh-64px)] sticky top-16 self-start relative overflow-hidden pr-surface pr-border"
       >
         <nav className="space-y-2 relative z-10">
           {SIDEBAR_ITEMS.map((item) => {
@@ -74,13 +74,15 @@ export function Sidebar({
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-bold transition-colors text-left ${
                   isActive
-                    ? 'bg-luma-sage text-luma-navy shadow-luma-sm'
-                    : 'text-luma-navy-muted hover:bg-white/80 hover:text-luma-navy'
+                    ? 'bg-[#E2D9FA] text-[#1D1E42] shadow-sm pr-highlight pr-text-main'
+                    : 'text-[#3D4261] hover:bg-white/75 hover:text-[#1D1E42] pr-text-muted pr-nav-item'
                 }`}
               >
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    isActive ? 'bg-white text-luma-green' : item.iconBg
+                    isActive
+                      ? 'bg-white text-[#4E388E] pr-card pr-text-accent'
+                      : `${item.iconBg} pr-card pr-text-accent`
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -91,11 +93,11 @@ export function Sidebar({
           })}
         </nav>
 
-        <SidebarBotanicalCorner className="w-44 h-40 absolute bottom-0 left-0 pointer-events-none select-none" />
+        <SidebarBotanicalCorner className="w-44 h-40 absolute bottom-0 left-0 pointer-events-none select-none opacity-90" />
       </aside>
 
       {/* Mobile / Tablet Compact Horizontal Spaces Strip */}
-      <div className="lg:hidden bg-luma-cream-warm border-b border-luma-border px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <div className="lg:hidden bg-[#F5F2FC] border-b border-[#E6E0F5] px-4 py-2.5 flex items-center gap-2 overflow-x-auto pr-surface pr-border">
         {SIDEBAR_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeSidebarId === item.id;
@@ -106,8 +108,8 @@ export function Sidebar({
               onClick={() => onSelectSidebarItem(item)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'bg-luma-sage text-luma-green'
-                  : 'bg-white text-luma-navy-muted border border-luma-border'
+                  ? 'bg-[#53359B] text-white pr-btn-primary'
+                  : 'bg-white text-[#3D4261] border border-[#E4DFF2] pr-btn-secondary'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />

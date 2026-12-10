@@ -52,6 +52,8 @@ export const Button = React.forwardRef(function Button(
   return (
     <button
       ref={ref}
+      data-luma-btn="true"
+      data-luma-variant={variant}
       onClick={handleClick}
       disabled={disabled}
       className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant] || variantStyles.primary} ${className}`}

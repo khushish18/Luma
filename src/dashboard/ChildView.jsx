@@ -567,7 +567,7 @@ export function ChildView({
   const gameProgressList = computeGameProgressList(sessions, GAME_CATALOG, getGameLevel);
 
   return (
-    <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+    <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-64px)] bg-[#FBF9FE] pr-page-bg">
       {/* Left Vertical Sidebar (Desktop) + Spaces Strip (Mobile/Tablet) */}
       <Sidebar
         activeSidebarId={activeSidebarId}
