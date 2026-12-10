@@ -1,221 +1,467 @@
-# Luma — Adaptive Focus & Cognitive Practice Studio
+# LUMA
 
-**Luma** is a calm, sensory-friendly educational web application featuring **8 adaptive focus, memory, self-control, and planning games** for children alongside a data-driven **Caregiver Analytics Dashboard**, a **Rule-Based (Non-AI) Spark Coach**, and **Weekly PDF Reports**.
+### Adaptive Learning & Cognitive Practice Platform
 
-> **Important Positioning Disclaimer:** Luma is a supportive practice and progress-tracking tool. It does **not** diagnose, detect, prevent, or treat ADHD or any medical or clinical condition. Difficulty levels, accuracy percentages, reaction times, and optional camera presence checks reflect task pacing only and are never clinical evaluations.
+*Learning at every child's own pace.*
 
----
+Luma is an adaptive, sensory-friendly learning and cognitive practice platform designed for neurodivergent children, including children with ADHD. It combines interactive cognitive practice games, personalized difficulty progression, child progress tracking and caregiver analytics in one application.
 
-## Problem Luma Addresses
+The platform focuses on providing a calm and supportive environment for practising attention, working memory, self-control, visual search, cognitive flexibility and problem-solving.
 
-Children practicing focus, working memory, impulse restraint, and calm planning often encounter educational games that feel either overstimulating (bright flashing visuals, harsh buzzers, punitive timers) or static (failing to adapt when a task feels too easy or too overwhelming), while caregivers lack clear, non-clinical visibility into practice consistency across activities.
-
-Luma addresses this by pairing calm, predictable micro-activities with per-game adaptive scaling, confirmed-session rewards, offline-resilient persistence, sensory accessibility controls, and transparent caregiver analytics.
+Repository: [github.com/khushish18/Luma](https://github.com/khushish18/Luma)
 
 ---
 
-## Main Features
+## Table of Contents
 
-- **8 Adaptive Mini-Games** unified under a shared distraction-free `GameShell` (Start, Pause/Resume, Restart, Exit, calm feedback, keyboard + mouse/touch controls) and lazy-loaded on demand.
-- **Standardized Session Telemetry** (`src/engine/metrics.js`) with pause-aware active duration, duplicate-submission prevention, incomplete-session exclusion, and `averageReactionTime: null` ("Not measured") for non-timed activities (`Focus Timer` and `Calm Maze`).
-- **Per-Game Adaptive Difficulty Engine** (`src/engine/adaptiveEngine.js`) scaling Levels `1–5` independently per game using a 5-session Simple Moving Average (`SMA-5`), protected by a Firebase saved-level hydration gate (`ChildView.jsx`) so cloud levels load before games launch.
-- **UID-Scoped Offline Outbox & Automatic Sync** (`src/engine/sessionOutbox.js`, `src/engine/outboxSync.js`, `src/context/OutboxSyncContext.jsx`) queuing failed Firebase session saves in isolated `luma_outbox_v1_<uid>` storage, preserving original `sessionId`s, keeping session saves separate from adaptive level syncs, coordinating tabs via `navigator.locks`, and syncing automatically across both **Child** and **Caregiver** views.
-- **Child Progress & Rewards** (`src/engine/childProgress.js`, `src/engine/rewards.js`) with daily goals, stars (`1–3` per confirmed completed run), consecutive practice streaks, unlockable achievements with timestamps, star milestones, and 7-day charts (never counting unconfirmed pending outbox items).
-- **Caregiver Analytics Dashboard & PDF Export** (`src/dashboard/CaregiverView.jsx`, `src/dashboard/WeeklyReportPdf.js`) featuring date-range (`7d`, `30d`, `all`) and per-game filters, 6 KPIs, previous-week comparisons (withholding `%` deltas when prior-week baseline is zero), rule-based factual insights, interactive Chart.js trends, adaptive difficulty history, sortable recent sessions table, and on-demand **Weekly PDF Export** (`jspdf`).
-- **Spark-Mode Rule-Based (Non-AI) Coach** (`src/engine/sparkCoach.js`, `src/dashboard/AiCoachSection.jsx`) delivering deterministic `$0` insights for **Generate Coach Insights** and **Ask Luma** directly from saved Firestore sessions when running on Firebase Spark, while keeping an un-deployed Cloud Functions + OpenAI prototype isolated under `functions/`.
-- **Accessibility & Sensory Preferences** (`src/context/AccessibilityContext.jsx`, `src/hooks/useModalFocusTrap.js`) scoped per user (`reducedMotion`, `soundEnabled`, `volume`, `visualStimulation`, `highContrast`, `fontSize`, `calmTheme`), OS `prefers-reduced-motion` support, modal focus trapping (`Tab`/`Shift+Tab`/`Escape` and focus restoration), alert semantics, and screen-reader Chart.js summaries (`role="img"`, `aria-label`, `<p className="sr-only">`).
-- **Privacy-First Optional Camera Presence** (`src/vision/facePresence.js`, `src/vision/ConsentModal.jsx`) — OFF by default, explicit consent required, zero video recording/uploads/biometrics, visible **Stop Camera** control, and automatic track cleanup on disable, account switch, or sign-out.
-- **Dual Persistence Modes:** Automatic **Local Demo Mode** (`localStorage` isolated per UID) and **Firebase Auth + Cloud Firestore** mode with cursor-based session pagination beyond 100 records (`src/firebase/sessions.js`) and least-privilege `firestore.rules`.
-
----
-
-## The 8 Games & Their Purposes
-
-| Game | Cognitive Domain | Gameplay & Controls | Adaptive Scaling (Levels 1–5) |
-| :--- | :--- | :--- | :--- |
-| **Quick Tap** | Visual Attention | Tap appearing targets before they drift away; tracks hits, misses, streak, and reaction time. | Target window, spawn interval, radius, and round count |
-| **Go / No-Go** | Self-Control | Tap (or press `Spacebar`) on Forest Green **Go** signals; hold still on Coral **Hold** signals; tracks commission & omission errors. | Stimulus window, inter-stimulus interval, No-Go ratio, rounds |
-| **Pattern Sequence** | Working Memory | Watch and hear Web Audio pentatonic chimes, then repeat using colored pads or keys `1–4`. | Sequence length (`3–7`), flash speed, pad count (`3–4`) |
-| **Memory Match** | Visuospatial Focus | Flip nature-themed cards to reunite matching pairs; tracks matched pairs and move count. | Grid size (`2x2` to `4x4`) and initial peek duration |
-| **Focus Timer** | Calm Pacing | Follow the rhythmic breathing circle (`Inhale` / `Hold` / `Exhale`) and tap periodic gentle focus check-ins (`averageReactionTime: null`). | Interval duration (`1–5 min`), breath pacing, check-in prompts |
-| **Trail Tracker** | Visual Search | Scan a grid of shapes and colors to tap all matching target specimens across rounds. | Rounds, grid columns (`3–5`), target count, color distractors |
-| **Rule Switch** | Cognitive Flexibility | Sort shapes/colors into trays (mouse/touch or `ArrowLeft`/`ArrowRight`/`1`/`2`) as active rules switch. | Trial count, mixed-rule switching enabled on Levels `2–5` |
-| **Calm Maze** | Path Planning | Navigate a solvable grid maze using adjacent tile taps, on-screen D-pad, or `WASD`/Arrow keys, with optional Hint (`averageReactionTime: null`). | Maze rounds, grid size (`5x5` to `9x9`), obstacle ratio, hint limit |
+- [Project Overview](#project-overview)
+- [The Experience](#the-experience)
+- [The Eight Interactive Games](#the-eight-interactive-games)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Adaptive Difficulty Engine](#adaptive-difficulty-engine)
+- [Session Data & Progress Tracking](#session-data--progress-tracking)
+- [Data Storage & Persistence](#data-storage--persistence)
+- [Caregiver Analytics & Reporting](#caregiver-analytics--reporting)
+- [Spark Coach & AI Architecture](#spark-coach--ai-architecture)
+- [Accessibility & Privacy](#accessibility--privacy)
+- [Project Structure](#project-structure)
+- [Installation & Quick Start](#installation--quick-start)
+- [Testing & Verification](#testing--verification)
+- [Current Deployment & Limitations](#current-deployment--limitations)
+- [Future Development](#future-development)
+- [Project Verification Summary](#project-verification-summary)
 
 ---
 
-## Architecture & Technology Stack
+## Project Overview
 
-- **Frontend:** React `18`, Vite `6`, Tailwind CSS `3` (`Fredoka` & `Nunito` typography)
-- **Audio Synthesis:** Native Web Audio API (`src/engine/soundSynth.js`) — soft sine/triangle tones with zero external MP3 assets or background music
-- **Charts & Export:** Chart.js + `react-chartjs-2`, `jspdf` (`src/dashboard/WeeklyReportPdf.js`, dynamically imported on export)
-- **Backend / Auth (Optional Cloud Mode):** Firebase `11` (`Auth` + `Cloud Firestore`, plus an un-deployed `functions/` prototype), with clean `localStorage` Demo Mode isolation
-- **Testing:** Vitest (`vitest run`) + `jsdom`
+Children have different learning preferences, practice needs and response patterns. Luma provides structured interactive activities that adjust their difficulty according to individual practice performance.
+
+Caregivers can review completed activities, understand practice patterns and monitor progress through a dedicated dashboard.
+
+| Focus Area       | Luma's Approach                                                 |
+| :--------------- | :-------------------------------------------------------------- |
+| Adaptive Learning| Individual difficulty progression for each game.                |
+| Cognitive Practice| Eight interactive activities across different practice areas.  |
+| Child Engagement | Practice summaries, stars, achievements and streaks.            |
+| Caregiver Support| Session analytics, performance trends and PDF reports.          |
+| Accessibility    | Sensory preferences and configurable interface settings.        |
+| Data Persistence | Local demo storage and Firebase-backed cloud storage.           |
+
+> **Important:** Luma is an educational practice and progress-tracking platform. It does not diagnose, detect, prevent or treat ADHD or any medical condition. Its performance metrics describe game activity, not clinical abilities.
+
+---
+
+## The Experience
+
+### Child Experience
+
+The child interface provides access to eight games, session summaries, progress history and rewards. Each activity has its own difficulty progression and uses a shared game interface for consistent controls and feedback.
+
+### Caregiver Experience
+
+The caregiver dashboard presents practice history and activity trends through charts, summaries and filters. Caregivers can review performance by date range or individual game and export filtered reports as PDFs.
+
+### The Practice Journey
 
 ```text
-├── functions/            # Non-deployed Firebase Cloud Functions v2 + OpenAI Coach prototype (requires Blaze)
-├── public/images/        # Hero desk illustration (optimized 880x590 active asset + preserved original)
-├── src/
-│   ├── components/       # Navbar, Sidebar, Button, SettingsModal, SessionSummaryModal, LazyBoundary, OutboxStatusBanner, AuthScreen, home/*
-│   ├── context/          # AuthContext, AccessibilityContext, AudioContext, OutboxSyncContext
-│   ├── dashboard/        # ChildView, ChildProgressPage, ChildProgressCharts, ChildRewardsPage, CaregiverView, ChartComponents, AiCoachSection, WeeklyReportPdf
-│   ├── engine/           # metrics.js, adaptiveEngine.js, summary.js, rewards.js, childProgress.js, caregiverAnalytics.js, sparkCoach.js, coachClient.js, sessionOutbox.js, outboxSync.js, sessionPersistence.js, soundSynth.js
-│   ├── firebase/         # config.js, auth.js, sessions.js, aiCoach.js
-│   ├── games/            # GameShell, GameSelector, GamesLibrary + all 8 lazy-loaded game components
-│   ├── hooks/            # useModalFocusTrap.js
-│   └── vision/           # facePresence.js, ConsentModal.jsx
-└── tests/                # 25 Vitest unit and jsdom integration test suites
+   Select an Activity
+           |
+           v
+     Play the Game
+           |
+           v
+ Record Session Metrics
+           |
+           v
+  Evaluate Performance
+           |
+           v
+ Update Game Difficulty
+           |
+           v
+ Save Progress & Rewards
+           |
+           v
+Review Caregiver Insights
 ```
+
+---
+
+## The Eight Interactive Games
+
+| Game             | Practice Area         | Activity                                                         |
+| :--------------- | :-------------------- | :--------------------------------------------------------------- |
+| Quick Tap        | Visual Attention      | Respond to appearing visual targets.                             |
+| Go / No-Go       | Self-Control          | Respond to Go signals and withhold responses to Hold signals.    |
+| Pattern Sequence | Working Memory        | Observe and reproduce visual and audio patterns.                 |
+| Memory Match     | Visuospatial Memory   | Find matching pairs through card interactions.                   |
+| Focus Timer      | Calm Pacing           | Practise guided breathing and periodic check-ins.                |
+| Trail Tracker    | Visual Search         | Identify matching targets in a visual grid.                      |
+| Rule Switch      | Cognitive Flexibility | Sort items while adapting to changing rules.                     |
+| Calm Maze        | Planning & Navigation | Navigate progressively challenging mazes.                        |
+
+---
+
+## System Architecture
+
+Luma uses a React-based frontend with separate modules for game execution, adaptive progression, session management, analytics and persistence.
+
+### Application Architecture
+
+```text
+                         LUMA
+                          |
+             +------------+------------+
+             |                         |
+      Child Interface         Caregiver Interface
+    - Game Selection         - Analytics Dashboard
+    - Eight Games            - Progress & Reports
+    - Game Engine            - Rule-Based Coach
+             |                         |
+             +------------+------------+
+                          |
+                  Application Engine
+           +--------------+--------------+
+           |              |              |
+     Game Metrics  Adaptive Engine    Rewards
+           |              |              |
+           +--------------+--------------+
+                          |
+                  Persistence Layer
+             +------------+------------+
+             |                         |
+       Local Storage               Firebase
+                              (Auth + Firestore)
+             +------------+------------+
+                          |
+                  User Progress Data
+```
+
+### Main Components
+
+| Component             | Responsibility                                                     |
+| :-------------------- | :----------------------------------------------------------------- |
+| React Frontend        | Child and caregiver interfaces, navigation and reusable UI.        |
+| Game Modules          | Game selection, shared GameShell and eight individual games.       |
+| Adaptive Engine       | Calculates and maintains game-specific difficulty levels.          |
+| Session Metrics       | Records accuracy, score, duration and game-specific responses.     |
+| Rewards Engine        | Calculates stars, achievements and practice streaks.               |
+| Firebase Services     | Authentication, session storage and user progress persistence.     |
+| Analytics Engine      | Aggregates session data and prepares caregiver insights.           |
+| Accessibility Context | Manages sensory and interface preferences.                         |
+| Spark Coach           | Generates deterministic, rule-based practice insights.             |
+
+---
+
+## Technology Stack
+
+| Layer          | Technology                     | Purpose                                       |
+| :------------- | :----------------------------- | :-------------------------------------------- |
+| Frontend       | React 18                       | Component-based application interface.        |
+| Build Tool     | Vite 6                         | Development server and production bundling.   |
+| Language       | JavaScript                     | Application and game logic.                   |
+| Styling        | Tailwind CSS 3                 | Responsive interface styling.                 |
+| Authentication | Firebase Authentication        | Email/password authentication.                |
+| Database       | Cloud Firestore                | User profiles, sessions, progress and preferences. |
+| Charts         | Chart.js, react-chartjs-2      | Caregiver analytics and progress visualization. |
+| PDF Generation | jsPDF                          | Downloadable progress reports.                |
+| Audio          | Web Audio API                  | Synthesized game sound effects.               |
+| Camera         | Browser MediaDevices API       | Optional local camera presence check.         |
+| Testing        | Vitest, jsdom                  | Unit and integration testing.                 |
 
 ---
 
 ## Adaptive Difficulty Engine
 
-Defined in `src/engine/adaptiveEngine.js`:
-- **Levels `1–5`**: Strictly clamped between `LEVEL_MIN = 1` and `LEVEL_MAX = 5` and persisted independently per `gameId`.
-- **Single-Session Rule (`calculateNextLevelV1`)**: Accuracy `>= 90%` increases difficulty; `60–89%` maintains; `< 60%` steps down.
-- **Smoothed Moving Average (`calculateNextLevelV2` & `evaluateAdaptiveProgression`)**:
-  - Averages up to the last `4` completed sessions of the **same `gameId`** plus the newly completed session (`window` size up to `5`).
-  - Increases level when `smoothedAccuracy >= 85` **and** current session accuracy `>= 80`.
-  - Decreases level only when `smoothedAccuracy < 60` (avoiding level drops from a single off session).
-  - Incomplete sessions never modify difficulty levels.
-- **Saved-Level Hydration Gate**: Authenticated Firebase accounts wait for `loadUserGameLevels(uid)` before launching any game so saved levels (`1–5`) are applied accurately without silently defaulting to Level `1`.
+The adaptive engine maintains independent difficulty levels for each game, with levels ranging from 1 to 5.
+
+Luma uses a moving average of up to five completed sessions from the same game to reduce the effect of a single unusually strong or weak session.
+
+| Evaluation                                          | Difficulty Decision                |
+| :-------------------------------------------------- | :--------------------------------- |
+| Smoothed accuracy >= 85% and current accuracy >= 80% | Increase difficulty by one level.  |
+| Smoothed accuracy below 60%                         | Decrease difficulty by one level.  |
+| Other outcomes                                      | Maintain current level.            |
+
+Difficulty remains within the supported range of 1–5. Incomplete sessions do not affect adaptive progression. Authenticated Firebase users load their saved game levels before launching an activity.
 
 ---
 
-## Session Data Model & Analytics
+## Session Data & Progress Tracking
 
-Every completed session is standardized by `SessionMetricsTracker` and `normalizeSessionRecord` (`src/engine/metrics.js`):
-- **Core fields:** `sessionId`, `userId`, `gameId`, `gameName`, `score`, `correctResponses`, `incorrectResponses`, `accuracy`, `averageReactionTime` (`number | null`), `duration` (active seconds excluding paused intervals), `difficultyLevel` (`1–5`), `startedAt`, `completedAt`, `completionStatus` (`'completed'` | `'incomplete'`), and `gameSpecificMetrics`.
-- **Integrity safeguards:**
-  - `NaN`, `Infinity`, negative, and missing values are sanitized cleanly.
-  - Activities without stimulus-response reaction timing (`Focus Timer`, `Calm Maze`) always store `averageReactionTime: null`, render `"Not measured"`, and are excluded from reaction-time analytics rather than treated as `0 ms`.
-  - Duplicate `sessionId` submissions are ignored in both `ChildView` and `SessionService.saveSession`.
-  - Incomplete runs (`completionStatus === 'incomplete'`) are rejected from storage, stars, achievements, and adaptive level updates.
-  - Cloud queries use cursor-based pagination (`orderBy('timestamp', 'desc')`, `startAfter`, `DEFAULT_SESSION_PAGE_SIZE = 100`, `MAX_SESSION_FETCH_PAGES = 100`) so lifetime progress and analytics include sessions beyond 100.
+Each completed activity produces a standardized session record.
 
----
+| Data Field          | Description                                               |
+| :------------------ | :-------------------------------------------------------- |
+| `sessionId`         | Unique session identifier.                                |
+| `gameId`            | Identifier of the activity played.                        |
+| `score`             | Session score.                                            |
+| `accuracy`          | Percentage of correct responses.                          |
+| `correctResponses`  | Number of correct responses.                              |
+| `incorrectResponses`| Number of incorrect responses.                            |
+| `averageReactionTime` | Average response time where applicable; otherwise `null`. |
+| `duration`          | Active practice duration excluding paused intervals.      |
+| `difficultyLevel`   | Game difficulty level from 1 to 5.                        |
+| `startedAt` / `completedAt` | Session timestamps.                               |
+| `completionStatus`  | Completed or incomplete session status.                   |
 
-## Spark-Mode Rule-Based Coach vs. Cloud Functions Prototype
+Session safeguards prevent duplicate submissions, sanitize invalid metric values and exclude incomplete sessions from rewards and adaptive progression.
 
-- **Firebase Spark Mode (Active Free Tier, `$0`):**
-  - OpenAI / Cloud Functions calls are disabled in browser code and no OpenAI API key is ever stored in frontend or Vite environment variables.
-  - Inside **Caregiver → Luma AI Coach**, both **Generate Coach Insights** and **Ask Luma** (`src/engine/sparkCoach.js`) compute deterministic answers directly from the authenticated user's saved Firestore sessions, clearly labeled **Rule-Based (Non-AI)**.
-  - Unsupported or clinical/diagnostic questions are declined honestly without inventing insights.
-- **Cloud Functions Prototype (`functions/` — Not Deployed):**
-  - Contains a Firebase Functions v2 callable prototype (`lumaAiCoach` in `us-central1`) with Auth verification, server-derived UID enforcement, Firestore-backed shared transactional rate limiting (`_rateLimits`), structured JSON output validation, and Firebase Secret Manager integration (`OPENAI_API_KEY`). Deploying this endpoint requires upgrading Firebase to the **Blaze** plan.
-
----
-
-## Accessibility & Sensory Preferences
-
-Managed via `AccessibilityContext`, `SettingsModal`, and `useModalFocusTrap`:
-- **Gentle Sound Effects & Volume** (`soundEnabled`, `volume`) — soft synthesized Web Audio tones only (no background music track).
-- **Reduced Motion** (`reducedMotion`) — initializes from OS `prefers-reduced-motion` and applies `.reduced-motion`.
-- **Visual Stimulation** (`standard` vs `calm`) — applies `.calm-visuals` to simplify hover transforms and card shadows.
-- **High-Contrast Mode** (`highContrast`) — applies `.high-contrast` borders, darker text/axis palettes in `ChartComponents.jsx`, and prominent `:focus-visible` outlines.
-- **Font Size** (`normal`, `large`, `xl`) & **Atmosphere Accent** (`sage`, `lavender`, `sky`).
-- **Keyboard & Dialog Controls:** Reusable `useModalFocusTrap` handles initial focus, `Tab`/`Shift+Tab` trapping, `Escape` closing, and trigger focus restoration across `GameShell` pause dialogs, `SettingsModal`, and `ConsentModal`; `CalmMaze` disables `Hint`, tiles, and D-pad controls when paused; `AuthScreen` exposes errors inside `role="alert"`; Chart.js canvases expose `role="img"`, `aria-label`, and `<p className="sr-only">` summaries.
+Focus Timer and Calm Maze do not measure reaction time. Their records use `null` rather than an artificial zero.
 
 ---
 
-## Webcam Privacy Behavior & Limitations
+## Data Storage & Persistence
 
-- **Off by Default:** `webcamEnabled` initializes to `false` on every load and never starts on page load, login, or game launch.
-- **Explicit Consent Only:** Browser `navigator.mediaDevices.getUserMedia` is requested only after the user opens `ConsentModal`, agrees, and activates consent.
-- **Visible Control & Immediate Shutdown:** When running, the navbar displays a **Camera On** indicator with an immediate **Stop Camera** button. All media tracks stop immediately when disabling, changing accounts, or signing out.
-- **Graceful Fallback:** If permission is denied or no camera exists, Luma displays a friendly notice and continues working normally.
-- **Current Limitation:** `src/vision/facePresence.js` performs an in-browser live `getUserMedia` track/video-dimension check only; no MediaPipe, TensorFlow.js, face recognition, video recording, cloud upload, or clinical attention detection exists.
+Luma supports two operating modes.
+
+| Mode            | Implementation                         | Behaviour                                                                 |
+| :-------------- | :------------------------------------- | :------------------------------------------------------------------------ |
+| Local Demo Mode | Browser `localStorage`                 | Stores isolated local profiles, preferences and session data.             |
+| Firebase Mode   | Firebase Authentication + Cloud Firestore | Stores authenticated user profiles, sessions, adaptive levels and accessibility preferences. |
+
+### Firebase Data Structure
+
+```text
+users/
+  {uid}/
+    sessions/
+      {sessionId}
+    progress/
+      {gameId}
+    preferences/
+      accessibility
+```
+
+Authenticated data is scoped to the current user. Completed sessions are stored separately from adaptive progress and preferences.
+
+### Offline Session Recovery
+
+When a Firebase session write fails, Luma can queue the session in a UID-specific local outbox. The original session identifier is retained during synchronization to prevent duplicate records.
+
+Session synchronization and adaptive-level synchronization are handled separately.
 
 ---
 
-## Performance Optimization Summary
+## Caregiver Analytics & Reporting
 
-Implemented in Vite + React without extra dependencies:
-- **Code Splitting & Lazy Loading:** `CaregiverView` (`27.76 kB`), `AiCoachSection` (`31.58 kB`), `ChartComponents` + `ChildProgressCharts` (`196.15 kB`), `WeeklyReportPdf` + PDF dependencies (`747.33 kB` loaded only when clicking **Export PDF**), and all 8 individual games (`4.09 kB`–`8.25 kB` each) load on demand inside `LazyBoundary` with warm loading and retryable error fallbacks.
-- **Bundle Size Comparison (`npm run build`):**
-  - **Before:** Single main JS bundle `1,505.71 kB` (`426.73 kB` gzip) with >500 kB chunk warnings.
-  - **After:** Zero >500 kB chunk warnings; initial startup JS totals `834.99 kB` (`213.64 kB` gzip) across `index` (`200.91 kB` / `51.64 kB` gzip), `vendor-react` (`143.06 kB` / `45.83 kB` gzip), and `vendor-firebase` (`491.02 kB` / `116.17 kB` gzip) — a **~44.5% raw / ~49.9% gzip reduction**.
-- **Hero Asset Optimization:** `HeroSection.jsx` serves `public/images/luma-hero-desk-optimized.jpg` (`50,458 bytes`, `880x590`, ~92.4% smaller than the preserved `662,163-byte` original `public/images/luma-hero-desk.jpg`).
+The caregiver dashboard transforms saved session records into summaries and activity trends.
+
+| Dashboard Area  | Functionality                                                         |
+| :-------------- | :-------------------------------------------------------------------- |
+| Overview        | Session count, practice duration and accuracy.                        |
+| Weekly Activity | Practice frequency and comparisons with the previous week.            |
+| Game Analytics  | Game-specific performance and difficulty history.                     |
+| Reaction Time   | Reaction-time trends for activities that measure response timing.     |
+| Filters         | 7-day, 30-day and all-time date ranges, plus individual game selection. |
+| Session History | Sortable completed session records.                                   |
+| PDF Reports     | Export reports using the selected filters.                            |
+
+Insights are generated from recorded practice data. The dashboard does not make clinical assessments or interpret performance as an ADHD diagnosis.
 
 ---
 
-## Local Demo Mode vs. Firebase Mode
+## Spark Coach & AI Architecture
 
-- **Local Demo Mode (Default when `.env` Firebase keys are unset):** Uses isolated per-UID `localStorage` keys (`focusnest_sessions_<uid>`, `focusnest_levels_<uid>`, `luma_prefs_<uid>`). No synthetic sample history is injected; new profiles start empty.
-- **Firebase Cloud Mode (When valid `VITE_FIREBASE_*` keys are configured):** Authenticates via Firebase Auth (`browserLocalPersistence`), stores profiles (`users/{uid}`), immutable sessions (`users/{uid}/sessions/{sessionId}`), adaptive levels (`users/{uid}/progress/{gameId}`), and preferences (`users/{uid}/preferences/accessibility`) in Cloud Firestore, and isolates offline recovery inside `luma_outbox_v1_<uid>` without mixing demo and cloud records.
+Luma currently uses a Rule-Based Coach in its Firebase Spark-compatible configuration.
+
+| Capability           | Current Implementation                                    |
+| :------------------- | :-------------------------------------------------------- |
+| Practice Insights    | Deterministic summaries based on saved session records.   |
+| Ask Luma             | Answers supported caregiver questions using available progress data. |
+| Game Recommendations | Rule-based suggestions based on practice history.         |
+| Generative AI        | Optional backend prototype, not deployed.                 |
+
+An optional Firebase Cloud Functions v2 and OpenAI integration prototype is included under `functions/`. It is not part of the active Spark-mode request flow.
+
+Deploying this prototype requires Firebase Blaze billing and a separately configured OpenAI API key. The current application does not make OpenAI API calls in Spark mode.
 
 ---
 
-## Setup & Installation
+## Accessibility & Privacy
 
-### 1. Install Dependencies
+### Sensory Accessibility
+
+| Setting          | Purpose                                               |
+| :--------------- | :---------------------------------------------------- |
+| Reduced Motion   | Reduces motion and animation effects.                 |
+| Calm Visuals     | Simplifies visual transitions and effects.            |
+| High Contrast    | Improves interface contrast and focus visibility.     |
+| Font Scaling     | Supports larger text sizes.                           |
+| Sound Controls   | Enables or disables sound effects and adjusts volume. |
+| Keyboard Support | Supports keyboard navigation and accessible dialog controls. |
+
+### Camera Privacy
+
+Camera access is optional and disabled by default. Explicit consent is required before requesting browser camera permission.
+
+The current implementation checks local camera stream availability only. It does not include MediaPipe, face recognition, AI-based attention detection, video recording or video uploads.
+
+Camera tracks are stopped when the camera is disabled, the account changes or the user signs out.
+
+---
+
+## Project Structure
+
+```text
+Luma/
+├── functions/              # Undeployed Cloud Functions prototype
+├── public/
+│   └── images/             # Static image assets
+├── src/
+│   ├── components/         # Shared UI and reusable components
+│   ├── context/            # Auth, accessibility, audio and sync contexts
+│   ├── dashboard/          # Child and caregiver dashboards
+│   ├── engine/             # Adaptive engine, metrics and application logic
+│   ├── firebase/           # Firebase services and configuration
+│   ├── games/              # Game shell and eight game implementations
+│   ├── hooks/              # Reusable React hooks
+│   └── vision/             # Camera presence and consent handling
+├── tests/                  # Vitest test suites
+├── .env.example
+├── firebase.json
+├── firestore.rules
+├── package.json
+└── vite.config.js
+```
+
+---
+
+## Installation & Quick Start
+
+### Prerequisites
+
+| Requirement | Version                                    |
+| :---------- | :----------------------------------------- |
+| Node.js     | Compatible with the installed Vite version |
+| npm         | Included with Node.js                      |
+| Git         | Required to clone the repository           |
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/khushish18/Luma.git
+cd Luma
+```
+
+### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Environment Variable Setup (Optional for Cloud Firebase Mode)
-Luma runs immediately in Local Demo Mode without `.env`. To connect your own Firebase project:
+### 3. Configure Firebase (Optional)
+
+Luma runs in Local Demo Mode without Firebase credentials.
+
+To enable Firebase Authentication and Cloud Firestore:
+
 ```bash
 cp .env.example .env
 ```
-Fill in your Firebase **Web App** client configuration in `.env`:
-- `VITE_FIREBASE_API_KEY`
-- `VITE_FIREBASE_AUTH_DOMAIN`
-- `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
-- `VITE_FIREBASE_MESSAGING_SENDER_ID`
-- `VITE_FIREBASE_APP_ID`
 
-Never commit `.env`, `functions/.env`, or service-account JSON private keys. `.gitignore` excludes `.env`, `.env.*` (except `.env.example`), `*service-account*.json`, `*serviceAccount*.json`, `*.pem`, `*.key`, and `.firebase/`.
+Add your Firebase Web App configuration:
 
-### 3. Run Locally
+```env
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+Never commit `.env` files containing actual credentials or private service-account keys.
+
+### 4. Start the Development Server
+
 ```bash
 npm run dev
 ```
-Open `http://localhost:3000`. To inspect production code-split chunks locally:
-```bash
-npm run preview
-```
-Open `http://localhost:4173`.
 
-### 4. Run Automated Tests & Production Build
+---
+
+## Testing & Verification
+
+The project includes automated unit and integration tests covering its core application logic.
+
+| Verification Area | Coverage                                                  |
+| :---------------- | :-------------------------------------------------------- |
+| Adaptive Engine   | Difficulty progression and session history.               |
+| Session Metrics   | Metric normalization, validation and pagination.          |
+| Persistence       | Session storage, outbox recovery and synchronization.     |
+| Rewards           | Stars, achievements and child progress.                   |
+| Analytics         | Caregiver summaries, filters and calculations.            |
+| PDF Reports       | Report generation and selected data scope.                |
+| Firebase          | Authentication and security-related helpers.              |
+| Spark Coach       | Rule-based insights and supported questions.              |
+| Accessibility     | Modal focus handling and chart alternatives.              |
+| Camera Privacy    | Consent and camera lifecycle safeguards.                  |
+| Lazy Loading      | Loading boundaries and retry handling.                    |
+
+Recorded automated baseline: 25 test files, 160 tests passing.
+
+Run the test suite:
+
 ```bash
 npm test
+```
+
+Generate a production build:
+
+```bash
 npm run build
 ```
-- **Verified Automated Baseline:** **25 test files, 160 tests passing** (`vitest run`) covering adaptive scaling, metrics/pagination, outbox recovery and auto-sync, child progress/rewards, caregiver analytics, PDF generation, Firebase auth/security rules helpers, Spark Coach rule-based Q&A, modal focus trapping, Chart.js screen-reader alternatives, lazy-loading error/retry boundaries, and webcam privacy guards.
-- **Production Build:** `vite build` succeeds cleanly with zero chunk-size warnings (`1874` modules).
+
+The production build has been verified successfully.
 
 ---
 
-## Firebase Setup & Rules Deployment (Spark Compatible)
+## Current Deployment & Limitations
 
-1. Enable **Email/Password** sign-in in Firebase Console -> Authentication -> Sign-in method.
-2. Create a Cloud Firestore database (native mode).
-3. Deploy the least-privilege owner-scoped rules in `firestore.rules` (works on Spark):
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-4. Under Authentication -> Settings -> **Authorized domains**, add your hosting domain if deploying publicly.
+| Area                              | Current Status                                                 |
+| :-------------------------------- | :------------------------------------------------------------- |
+| GitHub Repository                 | Public repository; `main` branch.                              |
+| Firebase Authentication           | Configured and tested.                                         |
+| Cloud Firestore                   | Configured with owner-scoped security rules.                   |
+| Firebase Plan                     | Spark (free tier).                                             |
+| Rule-Based Coach                  | Active in Spark mode.                                          |
+| Generative AI Backend             | Prototype only; not deployed.                                  |
+| Camera Intelligence               | Local camera stream check only; no computer vision model.      |
+| Separate Caregiver-Child Accounts | Not implemented; current views use the authenticated user's own data. |
+| Hosting Deployment                | Not yet part of the verified release.                          |
 
-*(Note: Deploying `functions/index.js` requires Firebase Blaze billing and `firebase functions:secrets:set OPENAI_API_KEY`; leave `functions/` undeployed for `$0` Spark operation.)*
-
----
-
-## Deployment Instructions (Vercel / Netlify)
-
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **SPA Fallback:** `vercel.json` is included with a rewrite from `/(.*)` to `/index.html`. For Netlify, add `public/_redirects` containing `/* /index.html 200` if needed.
-- **Environment Variables:** Configure the `VITE_FIREBASE_*` keys in your hosting provider's dashboard if enabling Firebase cloud mode (or omit them to deploy in Local Demo Mode).
+The optional Cloud Functions prototype requires Blaze billing. It is intentionally left undeployed to keep the current setup on Firebase Spark.
 
 ---
 
-## Current Limitations & Future Improvements
+## Future Development
 
-- **Non-Deployed Cloud Functions Prototype:** `functions/` (`lumaAiCoach`) is included as a verified reference architecture with unit tests (`tests/aiCoach.test.js`) and is not deployed on the current Firebase Spark (`$0`) setup.
-- **Live Browser QA Scope:** Core Firebase Auth, profile creation, Quick Tap session persistence, progress reload, Caregiver Analytics, and Spark `Ask Luma` rule-based behavior were verified in Chrome; remaining post-optimization items (all 7 remaining games end-to-end, live offline→online Caregiver outbox sync, live PDF download, Chart/Focus/High-Contrast visual checks, and mobile responsive inspection) have automated Vitest/`jsdom` coverage and await final live browser confirmation.
-- **Caregiver Multi-Child Linking:** A single authenticated `uid` switches between Child and Caregiver views of its own data; supporting separate parent and child Firebase accounts would require an explicit caregiver-link consent document validated in `firestore.rules`.
-- **Firebase SDK Initial Weight:** `vendor-firebase` (`491.02 kB` / `116.17 kB` gzip) loads upfront because `src/firebase/config.js` initializes Auth, Firestore, and `getFunctions` on boot.
-- **Preserved Original Hero Asset:** `public/images/luma-hero-desk.jpg` (`662,163 bytes`) remains alongside `public/images/luma-hero-desk-optimized.jpg` (`50,458 bytes`) in `public/images/` (unused over the network at runtime).
+| Area                  | Potential Direction                                                                      |
+| :-------------------- | :--------------------------------------------------------------------------------------- |
+| Learning Experience   | Further refinement of adaptive activities and child engagement.                          |
+| Caregiver Insights    | More useful summaries and practice comparisons.                                          |
+| Accessibility         | Continued testing of sensory preferences and responsive interfaces.                      |
+| Account Relationships | Explicit caregiver-child linking with appropriate consent and security rules.            |
+| Optional Intelligence | Evaluate privacy-conscious, locally processed computer vision only if its purpose and limitations are clearly established. |
+
+---
+
+## Project Verification Summary
+
+| Metric                     | Recorded Result            |
+| :------------------------- | :------------------------- |
+| Interactive Games          | 8                          |
+| Adaptive Difficulty Levels | 5 per game                 |
+| Automated Test Files       | 25                         |
+| Passing Tests              | 160                        |
+| Production Build           | Successful                 |
+| GitHub Commits             | 9 initial project commits  |
+
+---
+
+**LUMA**
+
+*Learning at every child's own pace.*
