@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidRole(role) {
+      return role in ['child', 'caregiver'];
+    }
+
+    // User profile: strictly owner-scoped, immutable ownership and primaryRole
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidRole(request.resource.data.role)
+        && (!('primaryRole' in request.resource.data) || isValidRole(request.resource.data.primaryRole));
+
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && isValidRole(request.resource.data.role)
+        && (
+          ('primaryRole' in resource.data && request.resource.data.primaryRole == resource.data.primaryRole)
+          || (!('primaryRole' in resource.data) && (!('primaryRole' in request.resource.data) || isValidRole(request.resource.data.primaryRole)))
+        );
+
+      allow delete: if false;
+
+      // Completed sessions: owner-only read & immutable creation (no duplicate overwrites or tampering)
+      match /sessions/{sessionId} {
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.userId == userId
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.completionStatus == 'completed'
+          && request.resource.data.accuracy is number
+          && request.resource.data.accuracy >= 0
+          && request.resource.data.accuracy <= 100;
+
+        allow update, delete: if false;
+      }
+
+      // Per-game adaptive difficulty state (Level 1 to 5)
+      match /progress/{gameId} {
+        allow read: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && request.resource.data.level is int
+          && request.resource.data.level >= 1
+          && request.resource.data.level <= 5
+          && (!('gameId' in request.resource.data) || request.resource.data.gameId == gameId);
+
+        allow delete: if false;
+      }
+
+      // User accessibility / calm preferences
+      match /preferences/{prefId} {
+        allow read, create, update: if isOwner(userId);
+        allow delete: if false;
+      }
+    }
+
+    // Server-only rate-limit counters (Cloud Functions Admin SDK only; never accessible from clients)
+    match /_rateLimits/{limitId} {
+      allow read, write: if false;
+    }
+
+    // Explicit deny fallback for all other collections and nested paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
